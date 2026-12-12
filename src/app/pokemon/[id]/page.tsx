@@ -1,6 +1,7 @@
+import { getCatalog } from "../../lib/get-catalog";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { artwork, catalog, detailHref, listHref, readQuery, type Query } from "../../lib/catalog";
+import { artwork, detailHref, listHref, readQuery, type Query } from "../../lib/catalog";
 import { getDetails } from "../../lib/pokeapi";
 import PokemonImage from "@/components/Card/PokemonImage";
 import Container from "@/components/container/Container";
@@ -11,6 +12,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<Query> };
 
 export default async function PokemonDetail({ params, searchParams }: Props) {
   const { id } = await params;
+  const catalog = await getCatalog();
   const index = catalog.findIndex(entry => String(entry.id) === id);
   if (index < 0) notFound();
   const paramsForReturn = await searchParams;

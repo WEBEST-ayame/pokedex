@@ -1,3 +1,4 @@
+import { getCatalog } from "../lib/get-catalog";
 import Form from "next/form";
 import { paginate, readQuery, searchPokemon, type Query } from "../lib/catalog";
 import Card from "@/components/Card/Card";
@@ -7,7 +8,7 @@ import style from "./page.module.css";
 
 export default async function PokemonSearch({ searchParams }: { searchParams: Promise<Query> }) {
   const { q, page: requested } = readQuery(await searchParams);
-  const results = searchPokemon(q);
+  const results = q ? searchPokemon(await getCatalog(), q) : [];
   const { items, page, totalPages } = paginate(results, requested, 10);
   return (
     <Container>

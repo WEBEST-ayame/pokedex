@@ -1,8 +1,5 @@
-import entries from "../../data/pokemon.json" with { type: "json" };
-
 export type Entry = { id: number; name: string };
 export type Query = Record<string, string | string[] | undefined>;
-export const catalog: readonly Entry[] = entries;
 
 function normalize(text: string) {
   return text.trim().normalize("NFKC").toLowerCase().replace(/[ぁ-ゖ]/g, char =>
@@ -10,7 +7,7 @@ function normalize(text: string) {
   );
 }
 
-export function searchPokemon(query: string) {
+export function searchPokemon(catalog: readonly Entry[], query: string) {
   const term = normalize(query);
   return term ? catalog.filter(entry => normalize(entry.name).includes(term)) : [];
 }
