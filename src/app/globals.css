@@ -39,3 +39,30 @@ main {
 }
 .feedback button, .feedback a { text-decoration: underline; }
 :focus-visible { outline: 3px solid #1659a8; outline-offset: 2px; }
+
+.page-loading {
+  position: fixed;
+  inset: 45% 0 auto;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.page-spinner {
+  width: 4rem;
+  height: 4rem;
+  border: 5px solid #c9def1;
+  border-top-color: #1659a8;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 0 4px white;
+  animation: spin .8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-spinner { animation: none; }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

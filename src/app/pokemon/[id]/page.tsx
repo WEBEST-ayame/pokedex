@@ -1,5 +1,5 @@
 import { getCatalog } from "../../lib/get-catalog";
-import Link from "next/link";
+import Link from "@/components/Loading/NavigationLink";
 import { notFound } from "next/navigation";
 import { artwork, detailHref, listHref, readQuery, type Query } from "../../lib/catalog";
 import { getDetails } from "../../lib/pokeapi";

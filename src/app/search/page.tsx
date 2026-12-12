@@ -1,5 +1,5 @@
 import { getCatalog } from "../lib/get-catalog";
-import Form from "next/form";
+import SearchForm from "./SearchForm";
 import { paginate, readQuery, searchPokemon, type Query } from "../lib/catalog";
 import Card from "@/components/Card/Card";
 import Container from "@/components/container/Container";
@@ -12,12 +12,7 @@ export default async function PokemonSearch({ searchParams }: { searchParams: Pr
   const { items, page, totalPages } = paginate(results, requested, 10);
   return (
     <Container>
-      <Form action="/search" className={style.inputWrap} role="search">
-        <label htmlFor="pokemon-name" className="sr-only">ポケモンの名前</label>
-        <input key={q} id="pokemon-name" name="q" type="search" defaultValue={q}
-          className={style.input} placeholder="ポケモンを検索" />
-        <button type="submit" className={style.searchButton}>検索</button>
-      </Form>
+      <SearchForm key={q} q={q} />
       <p className={style.note}>ひらがな・カタカナで名前の一部を入力できます。</p>
       {q && (items.length ? (
         <div className={style.resultBox}>

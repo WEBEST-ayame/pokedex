@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Loading/NavigationLink";
 
 export default function NotFound() {
   return (

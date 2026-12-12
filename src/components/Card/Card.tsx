@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Loading/NavigationLink";
 import { artwork, detailHref, type Entry, type ListPath } from "@/app/lib/catalog";
 import PokemonImage from "./PokemonImage";
 import style from "./Card.module.css";

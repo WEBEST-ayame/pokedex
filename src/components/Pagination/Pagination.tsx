@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Loading/NavigationLink";
 import { listHref, type ListPath } from "@/app/lib/catalog";
 import style from "./Pagination.module.css";
 

@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import React from "react";
 import style from "./Header.module.css";
-import Link from "next/link";
+import Link from "@/components/Loading/NavigationLink";
 import CatchingPokemonIcon from "@mui/icons-material/CatchingPokemon";
 
 export default function Header() {
