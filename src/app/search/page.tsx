@@ -1,109 +1,30 @@
-"use client";
-import { useState, useEffect } from "react";
-import { searchPokemonByJapaneseName } from "../lib/pokeapi"; // 修正した検索関数をインポート
-import { Pokemon } from "../lib/types";
-import Loading from "@/components/Loading/Loading";
-import Pagination from "@/components/Pagination/Pagenation";
-import style from "./page.module.css";
-import Container from "@/components/container/Container";
+import Form from "next/form";
+import { paginate, readQuery, searchPokemon, type Query } from "../lib/catalog";
 import Card from "@/components/Card/Card";
+import Container from "@/components/container/Container";
+import Pagination from "@/components/Pagination/Pagination";
+import style from "./page.module.css";
 
-export default function PokemonSearch() {
-  const [query, setQuery] = useState("");
-  const [searchQuery, setSearchQuery] = useState(""); // 実際に検索に使うクエリ
-  const [allPokemon, setAllPokemon] = useState<Pokemon[]>([]); // 全検索結果を保存
-  const [currentPage, setCurrentPage] = useState(1); // 初期値を1に戻す
-  const [totalPages, setTotalPages] = useState(1);
-  const [loading, setLoading] = useState(false);
-  const limit = 10; // 1ページあたりの表示件数
-
-  useEffect(() => {
-    if (searchQuery === "") {
-      setAllPokemon([]);
-      setTotalPages(1);
-      setCurrentPage(1);
-      return;
-    }
-
-    async function fetchPokemon() {
-      setLoading(true);
-      const result = await searchPokemonByJapaneseName(searchQuery);
-      setAllPokemon(result.pokemon); // 全件を保存
-      setTotalPages(Math.ceil(result.pokemon.length / limit));
-      setLoading(false);
-    }
-
-    fetchPokemon();
-  }, [searchQuery]);
-
-  // ページのデータをスライスして表示
-  const paginatedPokemon = allPokemon.slice((currentPage - 1) * limit, currentPage * limit);
-
-  const handleSearch = () => {
-    setSearchQuery(query); // 入力されたクエリで検索を実行
-    setCurrentPage(1); // 検索時にページをリセット
-  };
-
-  const handleFirstPage = () => {
-    setCurrentPage(1);
-  };
-
-  const handlePrevPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage(currentPage - 1);
-    }
-  };
-
-  const handleNextPage = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage(currentPage + 1);
-    }
-  };
-
-  const handleLastPage = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage(totalPages);
-    }
-  };
-
+export default async function PokemonSearch({ searchParams }: { searchParams: Promise<Query> }) {
+  const { q, page: requested } = readQuery(await searchParams);
+  const results = searchPokemon(q);
+  const { items, page, totalPages } = paginate(results, requested, 10);
   return (
     <Container>
-      <div className={style.inputWrap}>
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)} // 文字を入力しても検索は実行されない
-          placeholder="ポケモンを検索"
-          className={style.input}
-        />
-        <button onClick={handleSearch} type="button" className={style.searchButton}>
-          検索
-        </button>
-      </div>
-      <div className={style.note}>※カタカナかひらがなで入力してください</div>
-
-      {loading && <Loading />}
-
-      {!loading && paginatedPokemon.length > 0 && (
+      <Form action="/search" className={style.inputWrap} role="search">
+        <label htmlFor="pokemon-name" className="sr-only">ポケモンの名前</label>
+        <input key={q} id="pokemon-name" name="q" type="search" defaultValue={q}
+          className={style.input} placeholder="ポケモンを検索" />
+        <button type="submit" className={style.searchButton}>検索</button>
+      </Form>
+      <p className={style.note}>ひらがな・カタカナで名前の一部を入力できます。</p>
+      {q && (items.length ? (
         <div className={style.resultBox}>
-          <Card data={paginatedPokemon} isSearch />
+          <p role="status">{results.length}件見つかりました。</p>
+          <Card data={items} path="/search" query={q} page={page} />
+          <Pagination path="/search" query={q} page={page} totalPages={totalPages} />
         </div>
-      )}
-
-      {!loading && paginatedPokemon.length === 0 && searchQuery !== "" && (
-        <p className={style.noData}>結果が見つかりませんでした。</p>
-      )}
-
-      {!loading && allPokemon.length > 0 && (
-        <Pagination
-          handleFirstPage={handleFirstPage}
-          handlePrevPage={handlePrevPage}
-          handleNextPage={handleNextPage}
-          handleLastPage={handleLastPage}
-          page={currentPage}
-          totalPages={totalPages}
-        />
-      )}
+      ) : <p className={style.noData} role="status">結果が見つかりませんでした。</p>)}
     </Container>
   );
 }

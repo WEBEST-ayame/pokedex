@@ -1,29 +1,18 @@
 import Link from "next/link";
-import Image from "next/image";
-import { Pokemon } from "@/app/lib/types";
+import { artwork, detailHref, type Entry, type ListPath } from "@/app/lib/catalog";
+import PokemonImage from "./PokemonImage";
 import style from "./Card.module.css";
 
-type CardProp = {
-  data: Pokemon[];
-  isSearch?: boolean;
-};
+type Props = { data: Entry[]; path: ListPath; query: string; page: number };
 
-export default function Card({ data, isSearch }: CardProp) {
+export default function Card({ data, path, query, page }: Props) {
   return (
     <ul className={style.listWrap}>
-      {data.map((poke: Pokemon, index) => (
-        <li key={index}>
-          <Link href={`/pokemon/${poke.id}`}>
-            <Image
-              src={poke.imageUrl}
-              alt={poke.name}
-              width={100}
-              height={100}
-              onError={(e) => {
-                e.currentTarget.src = "/image/no_image.jpg";
-              }}
-            />
-            {isSearch && <div className={style.pokeName}>{poke.name}</div>}
+      {data.map(pokemon => (
+        <li key={pokemon.id}>
+          <Link href={detailHref(pokemon.id, path, query, page)} prefetch={false}>
+            <PokemonImage src={artwork(pokemon.id)} alt="" size={160} />
+            <span className={style.pokeName}>{pokemon.name}</span>
           </Link>
         </li>
       ))}

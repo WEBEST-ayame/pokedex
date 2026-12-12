@@ -1,30 +1,18 @@
-// src/app/layout.tsx
+import type { Metadata } from "next";
 import Header from "@/components/Header/Header";
-import "./globals.css"; // グローバルなCSSを読み込む
-import Footer from "@/components/Footer/Footer";
-import { M_PLUS_Rounded_1c } from "next/font/google";
+import "./globals.css";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "ポケモン図鑑",
-  description: "pokeAPIをつかったポケモン図鑑",
+  description: "ポケモンの名前を日本語で検索して、タイプ・大きさ・特性を調べられる図鑑です。",
 };
 
-const fntMPLUSRounded = M_PLUS_Rounded_1c({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "700", "900"],
-});
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className={fntMPLUSRounded.className}>
+    <html lang="ja">
+      <body>
         <Header />
         <main>{children}</main>
-        <Footer />
       </body>
     </html>
   );

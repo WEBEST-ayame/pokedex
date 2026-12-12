@@ -9,6 +9,7 @@ html {
 body {
   margin: 0;
   background-color: #f9f9f9;
+  font-family: system-ui, "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
 }
 
 a {
@@ -29,3 +30,12 @@ main {
     padding-top: 96px;
   }
 }
+
+.feedback {
+  max-width: 52rem;
+  margin: 4rem auto;
+  padding: 2rem;
+  font-size: 1.6rem;
+}
+.feedback button, .feedback a { text-decoration: underline; }
+:focus-visible { outline: 3px solid #1659a8; outline-offset: 2px; }
