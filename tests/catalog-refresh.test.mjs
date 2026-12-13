@@ -49,3 +49,27 @@ test("一部の取得失敗や不完全な索引はキャッシュに渡さな�
   tables.pokemon = records.pokemon + "\n5000,5000,missing-species,1";
   await assert.rejects(fetchLatestCatalog(), /Invalid Pokémon record/);
 });
+
+test("同梱の図鑑に英語の識別子を表示しない", () => {
+  for (const { name } of bundledCatalog) assert.doesNotMatch(name, /[a-z]|[A-Z]{2,}/);
+  assert.deepEqual(searchPokemon(bundledCatalog, "相棒"), [
+    { id: 10158, name: "ピカチュウ（相棒）" },
+    { id: 10159, name: "イーブイ（相棒）" },
+  ]);
+});
+
+test("更新時も未翻訳と同名のフォルムを日本語で区別する", async t => {
+  mockRevision(t, {
+    ...records,
+    pokemon: records.pokemon + "\n10158,25,pikachu-starter,0\n10250,128,tauros-paldea-combat-breed,0\n10251,128,tauros-paldea-blaze-breed,0\n20002,25,pikachu-new,0",
+    pokemon_species: records.pokemon_species + "\n25,pikachu\n128,tauros",
+    pokemon_species_names: records.pokemon_species_names + "\n25,11,ピカチュウ\n128,11,ケンタロス",
+    pokemon_forms: records.pokemon_forms + "\n40,10158,1,starter\n41,10250,1,combat\n42,10251,1,blaze",
+    pokemon_form_names: records.pokemon_form_names + "\n41,11,パルデアのすがた,\n42,11,パルデアのすがた,",
+  });
+  const latest = await fetchLatestCatalog();
+  assert.deepEqual(searchPokemon(latest, "ぴかちゅう").map(row => row.name),
+    ["ピカチュウ（相棒）", "ピカチュウ（別フォルム・20002）"]);
+  assert.deepEqual(searchPokemon(latest, "ケンタロス").map(row => row.name),
+    ["ケンタロス（パルデアのすがた・コンバット種）", "ケンタロス（パルデアのすがた・ブレイズ種）"]);
+});
