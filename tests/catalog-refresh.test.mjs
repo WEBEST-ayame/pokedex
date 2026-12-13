@@ -50,26 +50,23 @@ test("一部の取得失敗や不完全な索引はキャッシュに渡さな�
   await assert.rejects(fetchLatestCatalog(), /Invalid Pokémon record/);
 });
 
-test("同梱の図鑑に英語の識別子を表示しない", () => {
-  for (const { name } of bundledCatalog) assert.doesNotMatch(name, /[a-z]|[A-Z]{2,}/);
-  assert.deepEqual(searchPokemon(bundledCatalog, "相棒"), [
-    { id: 10158, name: "ピカチュウ（相棒）" },
-    { id: 10159, name: "イーブイ（相棒）" },
-  ]);
-});
-
-test("更新時も未翻訳と同名のフォルムを日本語で区別する", async t => {
-  mockRevision(t, {
+test("日本語名がない間は識別子を使い、登録後は日本語名を取り込む", async t => {
+  const tables = {
     ...records,
-    pokemon: records.pokemon + "\n10158,25,pikachu-starter,0\n10250,128,tauros-paldea-combat-breed,0\n10251,128,tauros-paldea-blaze-breed,0\n20002,25,pikachu-new,0",
-    pokemon_species: records.pokemon_species + "\n25,pikachu\n128,tauros",
-    pokemon_species_names: records.pokemon_species_names + "\n25,11,ピカチュウ\n128,11,ケンタロス",
-    pokemon_forms: records.pokemon_forms + "\n40,10158,1,starter\n41,10250,1,combat\n42,10251,1,blaze",
-    pokemon_form_names: records.pokemon_form_names + "\n41,11,パルデアのすがた,\n42,11,パルデアのすがた,",
-  });
-  const latest = await fetchLatestCatalog();
-  assert.deepEqual(searchPokemon(latest, "ぴかちゅう").map(row => row.name),
-    ["ピカチュウ（相棒）", "ピカチュウ（別フォルム・20002）"]);
-  assert.deepEqual(searchPokemon(latest, "ケンタロス").map(row => row.name),
-    ["ケンタロス（パルデアのすがた・コンバット種）", "ケンタロス（パルデアのすがた・ブレイズ種）"]);
+    pokemon: records.pokemon + "\n25,25,pikachu,1\n10158,25,pikachu-starter,0",
+    pokemon_species: records.pokemon_species + "\n25,pikachu",
+    pokemon_species_names: "pokemon_species_id,local_language_id,name\n1,11,フシギダネ\n25,11,ピカチュウ",
+    pokemon_forms: records.pokemon_forms + "\n40,10158,1,starter",
+  };
+  mockRevision(t, tables);
+  const names = async () => new Map((await fetchLatestCatalog()).map(({ id, name }) => [id, name]));
+  const before = await names();
+  assert.equal(before.get(2000), "new-mon");
+  assert.equal(before.get(10158), "ピカチュウ（starter）");
+
+  tables.pokemon_species_names += "\n2000,11,テストモン";
+  tables.pokemon_form_names += "\n40,11,相棒,";
+  const after = await names();
+  assert.equal(after.get(2000), "テストモン");
+  assert.equal(after.get(10158), "ピカチュウ（相棒）");
 });
